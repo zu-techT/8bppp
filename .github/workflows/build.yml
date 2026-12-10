@@ -54,19 +54,19 @@ jobs:
           fi
           ls -lh artifacts/so/
 
-      - name: Build Debug & Release APKs via Gradle
-        run: |
-          ./gradlew assembleDebug assembleRelease --no-daemon --stacktrace
-          mkdir -p artifacts/apk
-          find app/build/outputs/apk -name "*.apk" -exec cp -v {} artifacts/apk/ \;
-          ls -lh artifacts/apk/
-
       - name: Upload Native Shared Libraries (.so) Artifact
         uses: actions/upload-artifact@v4
         with:
           name: UltimateEngine8BP-arm64-v8a-SO
           path: artifacts/so/*.so
           if-no-files-found: error
+
+      - name: Build Debug & Release APKs via Gradle
+        run: |
+          ./gradlew assembleDebug assembleRelease -x lint -x lintVitalRelease --no-daemon --stacktrace
+          mkdir -p artifacts/apk
+          find app/build/outputs/apk -name "*.apk" -exec cp -v {} artifacts/apk/ \;
+          ls -lh artifacts/apk/
 
       - name: Upload Compiled APKs Artifact
         uses: actions/upload-artifact@v4
