@@ -139,6 +139,14 @@ INLINE bool Login(std::string androidID, std::string key) {
     return true;
 }
 
+INLINE bool IsLoggedIn() {
+    uint64_t token = g_AuthToken.load();
+    time_t expiry = g_ExpiryTime.load();
+    if (token == 0 || expiry == 0) return false;
+    if ((token ^ 0xDEADBEEFCAFEBABEULL) != (uint64_t)expiry) return false;
+    return g_Vault.is_loaded && (time(nullptr) < expiry);
+}
+
 INLINE void LoginAsync(std::string androidID, std::string key) {
     std::thread([androidID, key]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(300));
