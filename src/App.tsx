@@ -37,13 +37,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK & NDK 24.0.8215888
-        uses: android-actions/setup-android@v3
-
-      - name: Install Required Android SDK Platform 30 & NDK 24.0.8215888
+      - name: Install Android SDK Platform 30 & NDK 24.0.8215888
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-30" "build-tools;30.0.3" "ndk;24.0.8215888"
+          SDK_ROOT="\${ANDROID_HOME:-\$ANDROID_SDK_ROOT}"
+          SDKMANAGER=\$(find "\$SDK_ROOT/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)
+          echo "Using sdkmanager: \$SDKMANAGER"
+          yes | "\$SDKMANAGER" --sdk_root="\$SDK_ROOT" --licenses || true
+          "\$SDKMANAGER" --sdk_root="\$SDK_ROOT" "platform-tools" "platforms;android-30" "build-tools;30.0.3" "ndk;24.0.8215888"
 
       - name: Normalize Scripts & Remove Stale local.properties
         run: |
@@ -53,15 +53,15 @@ jobs:
 
       - name: Compile Standalone Native Library (ndk-build arm64-v8a)
         run: |
-          NDK_BIN="$ANDROID_SDK_ROOT/ndk/24.0.8215888/ndk-build"
-          if [ ! -f "$NDK_BIN" ]; then
-            NDK_BIN="$ANDROID_HOME/ndk/24.0.8215888/ndk-build"
-          fi
-          "$NDK_BIN" -C "app/src/main/jni" \\
-            NDK_PROJECT_PATH="app/src/main" \\
-            NDK_LIBS_OUT="app/src/main/libs" \\
-            NDK_OUT="app/src/main/obj" \\
-            -j$(nproc)
+          SDK_ROOT="\${ANDROID_HOME:-\$ANDROID_SDK_ROOT}"
+          NDK_BIN="\$SDK_ROOT/ndk/24.0.8215888/ndk-build"
+          "\$NDK_BIN" \\
+            NDK_PROJECT_PATH="\$GITHUB_WORKSPACE/app/src/main" \\
+            NDK_LIBS_OUT="\$GITHUB_WORKSPACE/app/src/main/libs" \\
+            NDK_OUT="\$GITHUB_WORKSPACE/app/src/main/obj" \\
+            APP_BUILD_SCRIPT="\$GITHUB_WORKSPACE/app/src/main/jni/Android.mk" \\
+            NDK_APPLICATION_MK="\$GITHUB_WORKSPACE/app/src/main/jni/Application.mk" \\
+            -j2
           mkdir -p artifacts/so
           cp -v app/src/main/libs/arm64-v8a/*.so artifacts/so/
           if [ -f "app/src/main/libs/arm64-v8a/lib@R3_75.so" ]; then

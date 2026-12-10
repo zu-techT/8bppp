@@ -19,6 +19,7 @@
         volatile int i = O(10); \
         OBF_BEGIN WHILE(V(i) > 0) V(i)--; ENDWHILE OBF_END \
         volatile int x = 10; while(x > 0) x--; \
+        return nullptr; \
     }
 
 #define IMPL_4(cnt) \
