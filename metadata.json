@@ -1,0 +1,6 @@
+{
+  "name": "UltimateEngine8BP CI/CD Studio",
+  "description": "Android NDK arm64-v8a & Gradle GitHub Actions build workspace for UltimateEngine8BP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
